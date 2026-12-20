@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface-modal: #050505;
+      --surface-card: rgba(8, 8, 18, 0.62);
+      --glass-btn: rgba(10, 10, 14, 0.48);
+      --glass-btn-hover: rgba(255, 255, 255, 0.12);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-border-strong: rgba(255, 255, 255, 0.46);
+      --text-strong: #ffffff;
+      --text-primary: #e8e8e8;
+      --text-gris: #cccccc;
+      --text-muted: #9a9a9a;
+      --accent-lime: #ccff00;
+      --accent-lila: #9999ff;
+      --accent-rosa: #ff9898;
+      --accent-celeste: #8ecddd;
+      --accent-magenta: #e6005c;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+      --font-sans: 'Roboto', system-ui, sans-serif;
+      --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(153, 153, 255, 0.5) transparent;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(153, 153, 255, 0.5); }
+
+    #fondo1-holder {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    #fondo1-holder canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hidden { display: none !important; }
+
+    .entry-screen {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .entry-stack {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .menu-btn {
+      appearance: none;
+      width: 100%;
+      border-radius: 0;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-btn);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      color: var(--text-strong);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 20px 24px;
+      cursor: pointer;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      transition: background 0.22s var(--ease), border-color 0.22s var(--ease), color 0.22s var(--ease), box-shadow 0.22s var(--ease);
+    }
+
+    .menu-btn:hover {
+      background: var(--glass-btn-hover);
+      border-color: var(--glass-border-strong);
+      box-shadow: 0 0 24px -8px rgba(255, 255, 255, 0.35);
+    }
+
+    .menu-btn:active {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .shell {
+      position: relative;
+      z-index: 2;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 28px 16px 64px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .back-btn {
+      appearance: none;
+      border-radius: 0;
+      background: var(--glass-btn);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid var(--glass-border);
+      color: var(--text-strong);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 11px 16px;
+      cursor: pointer;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+    }
+
+    .back-btn:hover {
+      border-color: var(--accent-lila);
+      background: rgba(153, 153, 255, 0.12);
+    }
+
+    .btn {
+      appearance: none;
+      border-radius: 0;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-btn);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      color: var(--text-strong);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 14px 16px;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--glass-border-strong);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn--lime {
+      background: var(--accent-lime);
+      border-color: var(--accent-lime);
+      color: #000000;
+    }
+
+    .btn--lime:hover:not(:disabled) {
+      background: #dcff4d;
+      border-color: #dcff4d;
+      box-shadow: 0 0 18px -4px rgba(204, 255, 0, 0.55);
+    }
+
+    .btn--sm {
+      padding: 11px 14px;
+      font-size: 11px;
+    }
+
+    .btn--danger {
+      border-color: rgba(255, 152, 152, 0.45);
+      color: var(--accent-rosa);
+      background: rgba(255, 152, 152, 0.06);
+    }
+
+    .btn--danger:hover:not(:disabled) {
+      background: var(--accent-magenta);
+      border-color: var(--accent-magenta);
+      color: #ffffff;
+    }
+
+    .cars-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .car-card {
+      background: var(--surface-card);
+      border: 1px solid var(--glass-border);
+      border-left: 2px solid var(--ac, var(--accent-lime));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .car-card.is-full { --ac: var(--accent-rosa); }
+    .car-card.is-mine { --ac: var(--accent-lila); }
+    .car-card.is-joined { --ac: var(--accent-celeste); }
+
+    .car-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .car-driver {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-strong);
+      word-break: break-word;
+    }
+
+    .car-seats {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--ac, var(--accent-lime));
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .car-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.9rem;
+      color: var(--text-gris);
+    }
+
+    .car-notes {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .passengers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .p-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-gris);
+    }
+
+    .p-chip.is-self {
+      border-color: var(--accent-celeste);
+      color: var(--accent-celeste);
+    }
+
+    .panel {
+      background: var(--surface-card);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      appearance: none;
+      border-radius: 0;
+      border: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.58);
+      color: var(--text-strong);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      border-color: var(--accent-lime);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 560px) {
+      .form-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    .error-msg {
+      border: 1px solid rgba(255, 152, 152, 0.45);
+      background: rgba(255, 152, 152, 0.08);
+      color: var(--accent-rosa);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 10px 12px;
+      display: none;
+    }
+
+    .error-msg.show { display: block; }
+
+    .empty {
+      border: 1px solid var(--glass-border);
+      background: var(--surface-card);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 36px 20px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface-modal);
+      border: 1px solid var(--glass-border-strong);
+      border-top: 2px solid var(--accent-lime);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal--danger { border-top-color: var(--accent-rosa); }
+
+    .modal-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-strong);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .menu-btn, .btn, .back-btn { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="fondo1-holder" aria-hidden="true"></div>
+
+  <section id="view-home" class="entry-screen">
+    <div class="entry-stack">
+      <button type="button" class="menu-btn" id="go-offer">OFRECER AUTO</button>
+      <button type="button" class="menu-btn" id="go-list">SUBIRSE A UN AUTO</button>
+    </div>
+  </section>
+
+  <main id="view-offer" class="shell hidden">
+    <div class="topbar">
+      <button type="button" class="back-btn" id="back-from-offer">← VOLVER</button>
+    </div>
+
+    <div class="panel">
+      <div id="driver-locked-msg" class="error-msg"></div>
+
+      <form id="offer-form" novalidate style="display:flex; flex-direction:column; gap:14px;">
+        <div class="form-row">
+          <div class="field">
+            <label class="field-label" for="driver-name">Nombre</label>
+            <input class="field-input" id="driver-name" type="text" required maxlength="60" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="driver-origin">Salida</label>
+            <input class="field-input" id="driver-origin" type="text" required maxlength="80" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label class="field-label" for="driver-seats">Lugares</label>
+            <select class="field-select" id="driver-seats">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3" selected>3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="driver-time">Hora</label>
+            <input class="field-input" id="driver-time" type="text" required maxlength="30" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="driver-notes">Notas</label>
+          <textarea class="field-textarea" id="driver-notes" rows="2" maxlength="180"></textarea>
+        </div>
+
+        <div id="offer-error" class="error-msg"></div>
+
+        <button type="submit" class="btn btn--lime" id="offer-submit">PUBLICAR</button>
+      </form>
+    </div>
+  </main>
+
+  <main id="view-list" class="shell hidden">
+    <div class="topbar">
+      <button type="button" class="back-btn" id="back-from-list">← VOLVER</button>
+    </div>
+    <div id="cars-container"></div>
+  </main>
+
+  <div class="modal-backdrop" id="join-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 class="modal-title" id="join-title">SUMARME</h3>
+      <form id="join-form" novalidate style="display:flex; flex-direction:column; gap:12px;">
+        <div class="field">
+          <label class="field-label" for="passenger-name">Nombre</label>
+          <input class="field-input" id="passenger-name" type="text" required maxlength="60" autocomplete="name" />
+        </div>
+        <div id="join-error" class="error-msg"></div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn--lime btn--sm" id="join-submit">CONFIRMAR</button>
+          <button type="button" class="back-btn" id="join-cancel">CERRAR</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true">
+    <div class="modal modal--danger">
+      <h3 class="modal-title" id="confirm-title">CONFIRMAR</h3>
+      <div class="modal-actions">
+        <button type="button" class="btn btn--danger btn--sm" id="confirm-ok">CONFIRMAR</button>
+        <button type="button" class="back-btn" id="confirm-cancel">VOLVER</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKlCnr5ANTNSmmM1JyGRKofH3k10iQH_QQKbEVtsXGOsFj84UnOPSlmH56mAUe9yyL/exec";
+    const POLL_MS = 25000;
+
+    const KEYS = {
+      driverCarId: "autos_driver_car_id",
+      driverName: "autos_driver_name",
+      passengerCarId: "autos_passenger_car_id",
+      passengerName: "autos_passenger_name",
+      passengerId: "autos_passenger_id"
+    };
+
+    const state = {
+      cars: [],
+      loaded: false,
+      error: false,
+      joinCarId: null,
+      confirmFn: null
+    };
+
+    window.__flatTargetTint = 0.0;
+
+    const getLS = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
+    const setLS = (k, v) => { try { v ? localStorage.setItem(k, String(v)) : localStorage.removeItem(k); } catch {} };
+    const norm = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function normalizeCar(raw) {
+      const pRaw = Array.isArray(raw.pasajeros) ? raw.pasajeros : (Array.isArray(raw.passengers) ? raw.passengers : []);
+      const pasajeros = pRaw
+        .map(p => typeof p === "string" ? { id: "", nombre: p } : { id: String(p.id || ""), nombre: String(p.nombre || p.name || "").trim() })
+        .filter(p => p.nombre);
+      const total = Math.max(0, Number(raw.lugares_totales ?? raw.lugares ?? raw.seats ?? 0) || 0);
+      const ocupados = raw.ocupados !== undefined && raw.ocupados !== ""
+        ? Math.max(pasajeros.length, Number(raw.ocupados) || 0)
+        : pasajeros.length;
+      return {
+        id: String(raw.id || ""),
+        conductor: String(raw.conductor || raw.driver || "").trim(),
+        origen: String(raw.origen || raw.zona || raw.origin || "").trim(),
+        hora_salida: String(raw.hora_salida || raw.hora || raw.time || "").trim(),
+        notas: String(raw.notas || raw.notes || "").trim(),
+        lugares_totales: total,
+        ocupados,
+        disponibles: Math.max(0, total - ocupados),
+        pasajeros
+      };
+    }
+
+    function getMyDriverCar() {
+      const id = getLS(KEYS.driverCarId);
+      const name = norm(getLS(KEYS.driverName));
+      if (id) {
+        const c = state.cars.find(x => x.id === id);
+        if (c) return c;
+      }
+      if (name) {
+        const c = state.cars.find(x => norm(x.conductor) === name);
+        if (c) return c;
+      }
+      return null;
+    }
+
+    function isUserDriver() { return Boolean(getMyDriverCar()); }
+    function isNameDriver(name) { return state.cars.some(c => norm(c.conductor) === norm(name)); }
+
+    function getMyPassengerInfo() {
+      const carId = getLS(KEYS.passengerCarId);
+      const name = norm(getLS(KEYS.passengerName));
+      if (!carId && !name) return null;
+      const byId = state.cars.find(c => c.id === carId);
+      if (byId) {
+        const p = byId.pasajeros.find(x => norm(x.nombre) === name);
+        if (p) return { car: byId, passenger: p };
+      }
+      if (name) {
+        for (const car of state.cars) {
+          const p = car.pasajeros.find(x => norm(x.nombre) === name);
+          if (p) return { car, passenger: p };
+        }
+      }
+      return null;
+    }
+
+    async function fetchCars() {
+      try {
+        const res = await fetch(APPS_SCRIPT_URL + (APPS_SCRIPT_URL.includes("?") ? "&" : "?") + "t=" + Date.now(), { redirect: "follow" });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        if (!data || data.ok === false) throw new Error();
+        const list = Array.isArray(data.cars) ? data.cars : (Array.isArray(data.autos) ? data.autos : []);
+        state.cars = list.map(normalizeCar);
+        state.loaded = true;
+        state.error = false;
+
+        if (getLS(KEYS.driverCarId) && !state.cars.some(c => c.id === getLS(KEYS.driverCarId))) {
+          setLS(KEYS.driverCarId, "");
+          setLS(KEYS.driverName, "");
+        }
+        if (getLS(KEYS.passengerCarId) && !getMyPassengerInfo()) {
+          setLS(KEYS.passengerCarId, "");
+          setLS(KEYS.passengerId, "");
+        }
+      } catch {
+        state.loaded = true;
+        state.error = true;
+      }
+      renderCars();
+      renderOfferState();
+    }
+
+    async function postAction(payload) {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        redirect: "follow"
+      });
+      if (!res.ok) throw new Error("Error de conexión");
+      const data = await res.json();
+      if (!data || data.ok === false) throw new Error(data?.error || "Error");
+      return data;
+    }
+
+    function showView(view) {
+      document.getElementById("view-home").classList.toggle("hidden", view !== "home");
+      document.getElementById("view-offer").classList.toggle("hidden", view !== "offer");
+      document.getElementById("view-list").classList.toggle("hidden", view !== "list");
+      window.__flatTargetTint = view === "home" ? 0.0 : 1.0;
+      if (view === "list") renderCars();
+      if (view === "offer") renderOfferState();
+    }
+
+    function renderOfferState() {
+      const myCar = getMyDriverCar();
+      const locked = document.getElementById("driver-locked-msg");
+      const form = document.getElementById("offer-form");
+      if (myCar) {
+        locked.textContent = "YA PUBLICASTE UN AUTO";
+        locked.classList.add("show");
+        form.querySelectorAll("input, select, textarea, button").forEach(el => { el.disabled = true; });
+      } else {
+        locked.classList.remove("show");
+        form.querySelectorAll("input, select, textarea, button").forEach(el => { el.disabled = false; });
+      }
+    }
+
+    function renderCars() {
+      const box = document.getElementById("cars-container");
+      if (!state.loaded) {
+        box.innerHTML = `<div class="empty">CARGANDO...</div>`;
+        return;
+      }
+      if (state.error && state.cars.length === 0) {
+        box.innerHTML = `<div class="empty">SIN CONEXIÓN</div>`;
+        return;
+      }
+      if (state.cars.length === 0) {
+        box.innerHTML = `<div class="empty">SIN AUTOS</div>`;
+        return;
+      }
+
+      const myDriverCar = getMyDriverCar();
+      const driverLocked = Boolean(myDriverCar);
+      const myPassenger = getMyPassengerInfo();
+      const myPName = norm(getLS(KEYS.passengerName));
+
+      box.innerHTML = `<div class="cars-list">` + state.cars.map(car => {
+        const isMine = myDriverCar && myDriverCar.id === car.id;
+        const isJoined = myPassenger && myPassenger.car.id === car.id;
+        const isFull = car.disponibles <= 0;
+
+        const cls = ["car-card"];
+        if (isMine) cls.push("is-mine");
+        else if (isJoined) cls.push("is-joined");
+        else if (isFull) cls.push("is-full");
+
+        const passengersHtml = car.pasajeros.length
+          ? `<div class="passengers">` + car.pasajeros.map(p =>
+              `<span class="p-chip ${isJoined && norm(p.nombre) === myPName ? "is-self" : ""}">${esc(p.nombre)}</span>`
+            ).join("") + `</div>`
+          : "";
+
+        let action = "";
+        if (isMine) {
+          action = `<button type="button" class="btn btn--danger btn--sm" data-action="delete" data-id="${esc(car.id)}">BAJAR AUTO</button>`;
+        } else if (driverLocked) {
+          action = "";
+        } else if (isJoined) {
+          action = `<button type="button" class="btn btn--danger btn--sm" data-action="leave" data-id="${esc(car.id)}">BAJARME</button>`;
+        } else if (!isFull) {
+          action = `<button type="button" class="btn btn--lime btn--sm" data-action="join" data-id="${esc(car.id)}">SUMARME</button>`;
+        }
+
+        return `
+          <article class="${cls.join(" ")}">
+            <div class="car-head">
+              <div class="car-driver">${esc(car.conductor)}</div>
+              <div class="car-seats">${car.disponibles}/${car.lugares_totales}</div>
+            </div>
+            <div class="car-info">
+              <div>${esc(car.origen)}</div>
+              <div>${esc(car.hora_salida)}</div>
+              ${car.notas ? `<div class="car-notes">${esc(car.notas)}</div>` : ""}
+            </div>
+            ${passengersHtml}
+            ${action}
+          </article>
+        `;
+      }).join("") + `</div>`;
+    }
+
+    function openJoin(carId) {
+      if (isUserDriver()) return;
+      const car = state.cars.find(c => c.id === carId);
+      if (!car || car.disponibles <= 0) return;
+      state.joinCarId = carId;
+      document.getElementById("join-title").textContent = car.conductor.toUpperCase();
+      const input = document.getElementById("passenger-name");
+      input.value = getLS(KEYS.passengerName);
+      document.getElementById("join-error").classList.remove("show");
+      document.getElementById("join-modal").classList.add("open");
+      setTimeout(() => input.focus(), 40);
+    }
+
+    function closeJoin() {
+      state.joinCarId = null;
+      document.getElementById("join-modal").classList.remove("open");
+    }
+
+    function openConfirm(title, fn) {
+      document.getElementById("confirm-title").textContent = title;
+      state.confirmFn = fn;
+      document.getElementById("confirm-modal").classList.add("open");
+    }
+
+    function closeConfirm() {
+      state.confirmFn = null;
+      document.getElementById("confirm-modal").classList.remove("open");
+    }
+
+    document.getElementById("go-offer").addEventListener("click", () => showView("offer"));
+    document.getElementById("go-list").addEventListener("click", () => showView("list"));
+    document.getElementById("back-from-offer").addEventListener("click", () => showView("home"));
+    document.getElementById("back-from-list").addEventListener("click", () => showView("home"));
+
+    document.getElementById("cars-container").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const { action, id } = btn.dataset;
+      if (action === "join") {
+        openJoin(id);
+      } else if (action === "leave") {
+        const info = getMyPassengerInfo();
+        openConfirm("BAJARME", async () => {
+          await postAction({
+            action: "leaveCar",
+            auto_id: id,
+            nombre: info ? info.passenger.nombre : getLS(KEYS.passengerName),
+            pasajero_id: info ? info.passenger.id : getLS(KEYS.passengerId)
+          });
+          setLS(KEYS.passengerCarId, "");
+          setLS(KEYS.passengerId, "");
+          await fetchCars();
+        });
+      } else if (action === "delete") {
+        openConfirm("BAJAR AUTO", async () => {
+          await postAction({ action: "deleteCar", auto_id: id });
+          setLS(KEYS.driverCarId, "");
+          setLS(KEYS.driverName, "");
+          await fetchCars();
+        });
+      }
+    });
+
+    document.getElementById("offer-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const err = document.getElementById("offer-error");
+      err.classList.remove("show");
+      if (isUserDriver()) return;
+
+      const conductor = document.getElementById("driver-name").value.trim();
+      const origen = document.getElementById("driver-origin").value.trim();
+      const lugares_totales = Number(document.getElementById("driver-seats").value);
+      const hora_salida = document.getElementById("driver-time").value.trim();
+      const notas = document.getElementById("driver-notes").value.trim();
+
+      if (!conductor || !origen || !hora_salida) {
+        err.textContent = "COMPLETÁ LOS CAMPOS REQUERIDOS";
+        err.classList.add("show");
+        return;
+      }
+      if (isNameDriver(conductor)) {
+        err.textContent = "NOMBRE YA REGISTRADO COMO CONDUCTOR";
+        err.classList.add("show");
+        return;
+      }
+
+      const btn = document.getElementById("offer-submit");
+      btn.disabled = true;
+      try {
+        const res = await postAction({ action: "addCar", conductor, origen, lugares_totales, hora_salida, notas });
+        const newId = res.id || res.auto_id || (res.car && res.car.id) || "";
+        if (newId) setLS(KEYS.driverCarId, newId);
+        setLS(KEYS.driverName, conductor);
+        setLS(KEYS.passengerCarId, "");
+        setLS(KEYS.passengerId, "");
+        document.getElementById("offer-form").reset();
+        await fetchCars();
+        showView("list");
+      } catch (ex) {
+        err.textContent = ex.message || "ERROR";
+        err.classList.add("show");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("join-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const err = document.getElementById("join-error");
+      err.classList.remove("show");
+      if (isUserDriver()) return;
+
+      const nombre = document.getElementById("passenger-name").value.trim();
+      const car = state.cars.find(c => c.id === state.joinCarId);
+      if (!car) return;
+
+      if (!nombre) {
+        err.textContent = "INGRESÁ TU NOMBRE";
+        err.classList.add("show");
+        return;
+      }
+      if (isNameDriver(nombre)) {
+        err.textContent = "SOS CONDUCTOR/A · NO PODÉS SUMARTE";
+        err.classList.add("show");
+        return;
+      }
+      if (car.pasajeros.some(p => norm(p.nombre) === norm(nombre))) {
+        err.textContent = "YA ESTÁS EN ESTE AUTO";
+        err.classList.add("show");
+        return;
+      }
+
+      const btn = document.getElementById("join-submit");
+      btn.disabled = true;
+      try {
+        const res = await postAction({ action: "joinCar", auto_id: car.id, nombre });
+        setLS(KEYS.passengerCarId, car.id);
+        setLS(KEYS.passengerName, nombre);
+        setLS(KEYS.passengerId, res.pasajero_id || res.id || "");
+        closeJoin();
+        await fetchCars();
+      } catch (ex) {
+        err.textContent = ex.message || "ERROR";
+        err.classList.add("show");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("join-cancel").addEventListener("click", closeJoin);
+    document.getElementById("confirm-cancel").addEventListener("click", closeConfirm);
+    document.getElementById("confirm-ok").addEventListener("click", async () => {
+      const fn = state.confirmFn;
+      closeConfirm();
+      if (fn) { try { await fn(); } catch {} }
+    });
+    document.getElementById("join-modal").addEventListener("click", (e) => { if (e.target.id === "join-modal") closeJoin(); });
+    document.getElementById("confirm-modal").addEventListener("click", (e) => { if (e.target.id === "confirm-modal") closeConfirm(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeJoin(); closeConfirm(); } });
+
+    fetchCars();
+    setInterval(fetchCars, POLL_MS);
+  </script>
+
+  <!-- Fondo 1: Three.js r160 + GLSL + UnrealBloomPass (ajuste fino y liviano) -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+    const holder = document.getElementById('fondo1-holder');
+    const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const MAIN_COUNT = (isMobile || reducedMotion) ? 3200 : 6000;
+    const RING_COUNT = (isMobile || reducedMotion) ? 1200 : 2200;
+    const TOTAL_COUNT = MAIN_COUNT + RING_COUNT;
+    const CYCLE_DURATION = 120.0;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x000000);
+    scene.fog = new THREE.FogExp2(0x000000, 0.03);
+
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 8.6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    const pxRatio = Math.min(window.devicePixelRatio || 1, 1.25);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x000000, 1);
+    holder.appendChild(renderer.domElement);
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.18,
+      0.28,
+      0.82
+    );
+    composer.addPass(bloomPass);
+
+    const shapeGenerators = [
+      () => {
+        const u = Math.random() * Math.PI * 2;
+        const v = Math.random() * Math.PI * 2;
+        const r = 4 * (1 - Math.cos(u) / 2);
+        let x, y, z;
+        if (u < Math.PI) {
+          x = 6 * Math.cos(u) * (1 + Math.sin(u)) + r * Math.cos(u) * Math.cos(v);
+          y = 16 * Math.sin(u) + r * Math.sin(u) * Math.cos(v);
+        } else {
+          x = 6 * Math.cos(u) * (1 + Math.sin(u)) + r * Math.cos(v + Math.PI);
+          y = 16 * Math.sin(u);
+        }
+        z = r * Math.sin(v);
+        return [x * 0.16, y * 0.16, z * 0.16];
+      },
+      () => {
+        const side = Math.floor(Math.random() * 3);
+        const t = Math.random();
+        const spread = () => (Math.random() - 0.5) * 0.36;
+        const R = 2.35;
+        const a0 = (side * 2 * Math.PI) / 3 - Math.PI / 2;
+        const a1 = (((side + 1) % 3) * 2 * Math.PI) / 3 - Math.PI / 2;
+        return [
+          (Math.cos(a0) * (1 - t) + Math.cos(a1) * t) * R + spread(),
+          (Math.sin(a0) * (1 - t) + Math.sin(a1) * t) * R + spread(),
+          (t - 0.5) * 1.4 + spread()
+        ];
+      },
+      () => {
+        const edge = Math.floor(Math.random() * 32);
+        const verts = [];
+        for (let k = 0; k < 16; k++) verts.push([k & 1 ? 1 : -1, k & 2 ? 1 : -1, k & 4 ? 1 : -1, k & 8 ? 1 : -1]);
+        const pairs = [];
+        for (let a = 0; a < 16; a++) {
+          for (let b = a + 1; b < 16; b++) {
+            const d = a ^ b;
+            if (d === 1 || d === 2 || d === 4 || d === 8) pairs.push([a, b]);
+          }
+        }
+        const [ia, ib] = pairs[edge % pairs.length];
+        const t = Math.random();
+        const p4 = [0, 1, 2, 3].map(d => verts[ia][d] * (1 - t) + verts[ib][d] * t);
+        const w = 2.6 / (2.6 - p4[3]);
+        return [
+          p4[0] * w * 1.45 + (Math.random() - 0.5) * 0.06,
+          p4[1] * w * 1.45 + (Math.random() - 0.5) * 0.06,
+          p4[2] * w * 1.45 + (Math.random() - 0.5) * 0.06
+        ];
+      },
+      () => {
+        const r = Math.pow(Math.random(), 0.5) * 0.99;
+        const th = Math.random() * Math.PI * 2;
+        const wr = r * Math.cos(th), wi = r * Math.sin(th);
+        const wr2 = wr * wr - wi * wi, wi2 = 2 * wr * wi;
+        const wr3 = wr2 * wr - wi2 * wi, wi3 = wr2 * wi + wi2 * wr;
+        const wr4 = wr3 * wr - wi3 * wi, wi4 = wr3 * wi + wi3 * wr;
+        const wr6 = wr4 * wr2 - wi4 * wi2, wi6 = wr4 * wi2 + wi4 * wr2;
+        const dr = wr6 + Math.SQRT2 * wr3 - 1;
+        const di = wi6 + Math.SQRT2 * wi3;
+        const denom = dr * dr + di * di + 1e-4;
+        const num1r = wr * (1 - wr4), num1i = wi * (1 - wr4) - wr * wi4;
+        const g1 = -1.5 * ((num1i * dr - num1r * di) / denom);
+        const num2r = wr * (1 + wr4) - wi * wi4, num2i = wi * (1 + wr4) + wr * wi4;
+        const g2 = -1.5 * ((num2r * dr + num2i * di) / denom);
+        const g3 = ((1 + wr6 + wi6) / Math.sqrt(denom)) * 0.25 - 0.5;
+        const mag = Math.hypot(g1, g2, g3) || 1;
+        return [(g1 / mag) * 2.15, (g2 / mag) * 2.15, (g3 / mag) * 2.15];
+      },
+      () => {
+        const u = Math.random() * Math.PI * 2;
+        const v = (Math.random() - 0.5) * 1.4;
+        const r = 1.9 + (v / 2) * Math.cos(u / 2);
+        return [r * Math.cos(u), r * Math.sin(u), (v / 2) * Math.sin(u / 2) * 1.8];
+      },
+      () => {
+        const u = Math.random() * Math.PI * 4;
+        const v = 0.08 + Math.random() * 1.9;
+        return [
+          Math.cos(u) * Math.sin(v) * 1.55,
+          Math.sin(u) * Math.sin(v) * 1.55,
+          (Math.cos(v) + Math.log(Math.tan(v / 2)) + 0.22 * u) * 0.65
+        ];
+      },
+      () => {
+        let x, y, z;
+        for (let t = 0; t < 18; t++) {
+          x = (Math.random() - 0.5) * Math.PI * 2;
+          y = (Math.random() - 0.5) * Math.PI * 2;
+          z = (Math.random() - 0.5) * Math.PI * 2;
+          const val = Math.sin(x) * Math.cos(y) + Math.sin(y) * Math.cos(z) + Math.sin(z) * Math.cos(x);
+          if (Math.abs(val) < 0.22) break;
+        }
+        return [x * 0.72, y * 0.72, z * 0.72];
+      },
+      () => {
+        const t = Math.random() * Math.PI * 2;
+        const a = Math.random() * Math.PI * 2;
+        const p = 3, q = 5;
+        const r = Math.cos(q * t) + 2.0;
+        const rad = 0.24 * Math.pow(Math.random(), 0.5);
+        return [
+          (r * Math.cos(p * t) + rad * Math.cos(a)) * 0.88,
+          (r * Math.sin(p * t) + rad * Math.sin(a)) * 0.88,
+          (-Math.sin(q * t) + rad * Math.sin(a)) * 1.05
+        ];
+      },
+      () => {
+        const u = (Math.random() - 0.5) * 3.0;
+        const v = (Math.random() - 0.5) * 3.0;
+        return [
+          (u - (u * u * u) / 3 + u * v * v) * 0.52,
+          (v - (v * v * v) / 3 + v * u * u) * 0.52,
+          (u * u - v * v) * 0.42
+        ];
+      },
+      () => {
+        const u = (Math.random() - 0.5) * 2.8;
+        const v = (Math.random() - 0.5) * Math.PI * 2;
+        const th = 0.9;
+        return [
+          (Math.cos(th) * Math.sinh(v * 0.42) * Math.sin(u * 1.1) + Math.sin(th) * Math.cosh(v * 0.42) * Math.cos(u * 1.1)) * 1.05,
+          (-Math.cos(th) * Math.sinh(v * 0.42) * Math.cos(u * 1.1) + Math.sin(th) * Math.cosh(v * 0.42) * Math.sin(u * 1.1)) * 1.05,
+          (u * Math.cos(th) + v * Math.sin(th) * 0.45) * 0.72
+        ];
+      },
+      () => {
+        const u = Math.random() * Math.PI * 2;
+        const v = Math.random() * Math.PI * 2;
+        const R = 1.95, r = 0.72;
+        return [(R + r * Math.cos(v)) * Math.cos(u), (R + r * Math.cos(v)) * Math.sin(u), r * Math.sin(v)];
+      },
+      () => {
+        const u = Math.random() * Math.PI * 2;
+        const cosT = Math.random() * 2 - 1;
+        const sinT = Math.sqrt(Math.max(0, 1 - cosT * cosT));
+        const r = 2.05 + (Math.random() - 0.5) * 0.14;
+        return [r * sinT * Math.cos(u), r * sinT * Math.sin(u), r * cosT];
+      }
+    ];
+
+    function buildShapeBuffer(idx, count) {
+      const arr = new Float32Array(count * 3);
+      const gen = shapeGenerators[idx % shapeGenerators.length];
+      for (let i = 0; i < count; i++) {
+        const [x, y, z] = gen(i, count);
+        arr[i * 3] = Number.isFinite(x) ? x : 0;
+        arr[i * 3 + 1] = Number.isFinite(y) ? y : 0;
+        arr[i * 3 + 2] = Number.isFinite(z) ? z : 0;
+      }
+      return arr;
+    }
+
+    const ringLayers = [
+      { radius: 1.28, rx: 0.42, ry: 0.15, rz: 0.25, disp: 0.04, amp: 0.12, freq: 3.0 },
+      { radius: 1.82, rx: -0.68, ry: 0.52, rz: -0.18, disp: 0.09, amp: 0.18, freq: 4.0 },
+      { radius: 2.38, rx: 0.28, ry: -0.74, rz: 0.62, disp: 0.15, amp: 0.24, freq: 5.0 },
+      { radius: 2.98, rx: -0.35, ry: 0.44, rz: -0.82, disp: 0.22, amp: 0.30, freq: 3.0 },
+      { radius: 3.56, rx: 0.78, ry: -0.22, rz: 0.31, disp: 0.29, amp: 0.37, freq: 4.0 },
+      { radius: 4.16, rx: -0.18, ry: 0.85, rz: 0.48, disp: 0.36, amp: 0.44, freq: 6.0 }
+    ];
+
+    const positions = new Float32Array(TOTAL_COUNT * 3);
+    const positionsB = new Float32Array(TOTAL_COUNT * 3);
+    const sizes = new Float32Array(TOTAL_COUNT);
+    const seeds = new Float32Array(TOTAL_COUNT);
+    const phases = new Float32Array(TOTAL_COUNT);
+    const dirs = new Float32Array(TOTAL_COUNT * 3);
+    const isRingAttr = new Float32Array(TOTAL_COUNT);
+    const ringMeta = new Float32Array(TOTAL_COUNT * 3);
+
+    let currentShape = 7;
+    let nextShape = 4;
+
+    positions.set(buildShapeBuffer(currentShape, MAIN_COUNT), 0);
+    positionsB.set(buildShapeBuffer(nextShape, MAIN_COUNT), 0);
+
+    const tempVec = new THREE.Vector3();
+    const euler = new THREE.Euler();
+
+    for (let i = 0; i < TOTAL_COUNT; i++) {
+      // Puntos más finos y limpios
+      sizes[i] = 1.4 + Math.random() * 1.4;
+      seeds[i] = Math.random();
+      phases[i] = Math.random() * Math.PI * 2;
+
+      const u = Math.random() * Math.PI * 2;
+      const c = Math.random() * 2 - 1;
+      const s = Math.sqrt(Math.max(0, 1 - c * c));
+      dirs[i * 3] = s * Math.cos(u);
+      dirs[i * 3 + 1] = s * Math.sin(u);
+      dirs[i * 3 + 2] = c;
+
+      if (i < MAIN_COUNT) {
+        isRingAttr[i] = 0.0;
+      } else {
+        const layer = ringLayers[(i - MAIN_COUNT) % ringLayers.length];
+        const angle = Math.random() * Math.PI * 2;
+        const r = layer.radius + (Math.random() - 0.5) * 0.24;
+        const yBase = Math.sin(angle * layer.freq) * layer.amp + (Math.random() - 0.5) * layer.disp;
+        tempVec.set(Math.cos(angle) * r, yBase, Math.sin(angle) * r);
+        euler.set(layer.rx, layer.ry, layer.rz);
+        tempVec.applyEuler(euler);
+
+        positions[i * 3] = positionsB[i * 3] = tempVec.x;
+        positions[i * 3 + 1] = positionsB[i * 3 + 1] = tempVec.y;
+        positions[i * 3 + 2] = positionsB[i * 3 + 2] = tempVec.z;
+
+        isRingAttr[i] = 1.0;
+        ringMeta[i * 3] = angle;
+        ringMeta[i * 3 + 1] = layer.amp;
+        ringMeta[i * 3 + 2] = layer.freq;
+      }
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute('aPosB', new THREE.BufferAttribute(positionsB, 3));
+    geometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+    geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
+    geometry.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1));
+    geometry.setAttribute('aDir', new THREE.BufferAttribute(dirs, 3));
+    geometry.setAttribute('aRing', new THREE.BufferAttribute(isRingAttr, 1));
+    geometry.setAttribute('aRingMeta', new THREE.BufferAttribute(ringMeta, 3));
+
+    const uniforms = {
+      uTime: { value: 0 },
+      uTint: { value: 0.0 },
+      uMorph: { value: 0.0 },
+      uDisperse: { value: 0.0 },
+      uVibe: { value: 0.0 },
+      uMouse: { value: new THREE.Vector3(999, 999, 0) },
+      uPixelRatio: { value: pxRatio },
+      fogColor: { value: new THREE.Color(0x000000) },
+      fogDensity: { value: 0.03 }
+    };
+
+    const vertexShader = /* glsl */`
+      attribute vec3 aPosB;
+      attribute float aSize;
+      attribute float aSeed;
+      attribute float aPhase;
+      attribute vec3 aDir;
+      attribute float aRing;
+      attribute vec3 aRingMeta;
+
+      uniform float uTime;
+      uniform float uMorph;
+      uniform float uDisperse;
+      uniform float uVibe;
+      uniform vec3 uMouse;
+      uniform float uPixelRatio;
+
+      varying float vSeed;
+      varying float vRing;
+      varying float vFogDepth;
+
+      vec4 permute(vec4 x){ return mod(((x*34.0)+1.0)*x, 289.0); }
+      vec4 taylorInvSqrt(vec4 r){ return 1.79284291400159 - 0.85373472095314 * r; }
+
+      float snoise(vec3 v){
+        const vec2 C = vec2(1.0/6.0, 1.0/3.0);
+        const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+        vec3 i  = floor(v + dot(v, C.yyy));
+        vec3 x0 = v - i + dot(i, C.xxx);
+        vec3 g = step(x0.yzx, x0.xyz);
+        vec3 l = 1.0 - g;
+        vec3 i1 = min(g.xyz, l.zxy);
+        vec3 i2 = max(g.xyz, l.zxy);
+        vec3 x1 = x0 - i1 + C.xxx;
+        vec3 x2 = x0 - i2 + C.yyy;
+        vec3 x3 = x0 - D.yyy;
+        i = mod(i, 289.0);
+        vec4 p = permute(permute(permute(
+                  i.z + vec4(0.0, i1.z, i2.z, 1.0))
+                + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+                + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+        float n_ = 1.0/7.0;
+        vec3 ns = n_ * D.wyz - D.xzx;
+        vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+        vec4 x_ = floor(j * ns.z);
+        vec4 y_ = floor(j - 7.0 * x_);
+        vec4 x = x_ * ns.x + ns.yyyy;
+        vec4 y = y_ * ns.x + ns.yyyy;
+        vec4 h = 1.0 - abs(x) - abs(y);
+        vec4 b0 = vec4(x.xy, y.xy);
+        vec4 b1 = vec4(x.zw, y.zw);
+        vec4 s0 = floor(b0)*2.0 + 1.0;
+        vec4 s1 = floor(b1)*2.0 + 1.0;
+        vec4 sh = -step(h, vec4(0.0));
+        vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy;
+        vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
+        vec3 p0 = vec3(a0.xy, h.x);
+        vec3 p1 = vec3(a0.zw, h.y);
+        vec3 p2 = vec3(a1.xy, h.z);
+        vec3 p3 = vec3(a1.zw, h.w);
+        vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
+        p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+        vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+        m = m * m;
+        return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+      }
+
+      void main() {
+        vSeed = aSeed;
+        vRing = aRing;
+
+        vec3 base = mix(position, aPosB, uMorph);
+
+        if (aRing > 0.5) {
+          float wave = sin(aRingMeta.x * aRingMeta.z + uTime * 0.65 + aPhase * 0.25) * aRingMeta.y * 0.45;
+          base.y += wave;
+        }
+
+        float zone = snoise(base * 0.45 + vec3(uTime * 0.08));
+        float zoneFactor = smoothstep(-0.35, 0.85, zone);
+        float dispAmt = uDisperse * (0.45 + zoneFactor * 0.95) * (0.65 + aSeed * 1.15);
+        vec3 pos = base + aDir * dispAmt * (aRing > 0.5 ? 2.1 : 3.2);
+
+        if (uVibe > 0.001) {
+          float jx = snoise(pos * 2.2 + vec3(uTime * 3.8, 0.0, aPhase));
+          float jy = snoise(pos * 2.2 + vec3(0.0, uTime * 3.8, aSeed * 6.0));
+          float jz = snoise(pos * 2.2 + vec3(aPhase, 0.0, uTime * 3.8));
+          pos += vec3(jx, jy, jz) * uVibe * 0.28;
+        }
+
+        vec4 worldPos = modelMatrix * vec4(pos, 1.0);
+        vec3 toMouse = worldPos.xyz - uMouse;
+        float d = length(toMouse);
+        if (d < 2.5 && d > 0.001) {
+          float f = (1.0 - d / 2.5) * 0.8;
+          worldPos.xyz += normalize(toMouse) * f;
+        }
+
+        vec4 mvPosition = viewMatrix * worldPos;
+        vFogDepth = -mvPosition.z;
+        gl_Position = projectionMatrix * mvPosition;
+        gl_PointSize = aSize * (6.0 / max(-mvPosition.z, 0.5)) * uPixelRatio;
+      }
+    `;
+
+    const fragmentShader = /* glsl */`
+      uniform float uTint;
+      uniform vec3 fogColor;
+      uniform float fogDensity;
+
+      varying float vSeed;
+      varying float vRing;
+      varying float vFogDepth;
+
+      void main() {
+        vec2 uv = gl_PointCoord - vec2(0.5);
+        float dist = length(uv);
+        if (dist > 0.5) discard;
+        float alpha = 1.0 - smoothstep(0.36, 0.5, dist);
+
+        vec3 homeCol = mix(vec3(0.45, 0.45, 0.48), vec3(0.95, 0.95, 1.0), vSeed);
+        vec3 innerCol = mix(vec3(0.16, 0.20, 0.62), vec3(0.60, 0.66, 1.0), vSeed);
+        vec3 col = mix(homeCol, innerCol, uTint);
+
+        float ringFade = mix(0.86, 0.70, vRing);
+        float fogFactor = 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);
+        col = mix(col, fogColor, clamp(fogFactor, 0.0, 1.0));
+
+        gl_FragColor = vec4(col, alpha * ringFade);
+      }
+    `;
+
+    const material = new THREE.ShaderMaterial({
+      uniforms,
+      vertexShader,
+      fragmentShader,
+      transparent: true,
+      depthWrite: false
+    });
+
+    const points = new THREE.Points(geometry, material);
+    scene.add(points);
+
+    const mouseNDC = new THREE.Vector2(99, 99);
+    const raycaster = new THREE.Raycaster();
+    const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const hitPoint = new THREE.Vector3();
+    let camTargetX = 0, camTargetY = 0;
+
+    if (!reducedMotion) {
+      window.addEventListener('mousemove', (e) => {
+        mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        camTargetX = mouseNDC.x * 0.55;
+        camTargetY = mouseNDC.y * 0.35;
+      }, { passive: true });
+      window.addEventListener('mouseleave', () => {
+        mouseNDC.set(99, 99);
+        uniforms.uMouse.value.set(999, 999, 0);
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+      bloomPass.resolution.set(w, h);
+      uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 1.25);
+    });
+
+    let lastCycle = 0;
+    const clock = new THREE.Clock();
+
+    function advanceShape() {
+      const posAttr = geometry.getAttribute('position');
+      const posBAttr = geometry.getAttribute('aPosB');
+      for (let i = 0; i < MAIN_COUNT * 3; i++) {
+        posAttr.array[i] = posBAttr.array[i];
+      }
+      posAttr.needsUpdate = true;
+
+      currentShape = nextShape;
+      let candidate = Math.floor(Math.random() * shapeGenerators.length);
+      if (candidate === currentShape) candidate = (candidate + 1) % shapeGenerators.length;
+      nextShape = candidate;
+
+      posBAttr.array.set(buildShapeBuffer(nextShape, MAIN_COUNT), 0);
+      posBAttr.needsUpdate = true;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+      const ct = elapsed % CYCLE_DURATION;
+
+      const cycleIndex = Math.floor(elapsed / CYCLE_DURATION);
+      if (cycleIndex > lastCycle) {
+        lastCycle = cycleIndex;
+        advanceShape();
+      }
+
+      let disperse = 0.0;
+      let vibe = 0.0;
+      let morph = 0.0;
+
+      if (!reducedMotion) {
+        if (ct < 15.0) {
+          disperse = 0.0;
+        } else if (ct < 42.0) {
+          const p = (ct - 15.0) / 27.0;
+          disperse = p * p * 0.20;
+        } else if (ct < 96.0) {
+          const p = (ct - 42.0) / 54.0;
+          disperse = 0.20 + p * p * 0.75;
+        } else if (ct < 108.0) {
+          disperse = 0.95;
+          vibe = 1.0;
+        } else {
+          const p = (ct - 108.0) / 12.0;
+          const ease = p * p * (3.0 - 2.0 * p);
+          disperse = 0.95 * (1.0 - ease);
+          vibe = 1.0 - ease;
+          morph = ease;
+        }
+      }
+
+      uniforms.uTime.value = elapsed;
+      uniforms.uDisperse.value = disperse;
+      uniforms.uVibe.value = vibe;
+      uniforms.uMorph.value = morph;
+
+      const targetTint = typeof window.__flatTargetTint === 'number' ? window.__flatTargetTint : 0.0;
+      uniforms.uTint.value += (targetTint - uniforms.uTint.value) * 0.045;
+
+      if (!reducedMotion) {
+        points.rotation.y = elapsed * 0.065;
+        points.rotation.x = Math.sin(elapsed * 0.04) * 0.18;
+        camera.position.x += (camTargetX - camera.position.x) * 0.04;
+        camera.position.y += (camTargetY - camera.position.y) * 0.04;
+        camera.lookAt(0, 0, 0);
+
+        if (Math.abs(mouseNDC.x) <= 1.0 && Math.abs(mouseNDC.y) <= 1.0) {
+          raycaster.setFromCamera(mouseNDC, camera);
+          if (raycaster.ray.intersectPlane(plane, hitPoint)) {
+            uniforms.uMouse.value.lerp(hitPoint, 0.2);
+          }
+        }
+      }
+
+      composer.render();
+    }
+
+    animate();
+  </script>
+</body>
+</html>
